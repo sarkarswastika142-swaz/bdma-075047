@@ -1,61 +1,166 @@
-# Assignment 2 | Roll 075047
-**Customer segmentation and regional banking performance using MongoDB**
+# Assignment 2 – Banking Data Analysis
 
-Individual submission (15 marks). This is not the shared team project.
+Roll No: 075047
 
-## Source and scope
-Shivam Bansal, [Bank Customer Segmentation (1M+ Transactions)](https://www.kaggle.com/datasets/shivamb/bank-customer-segmentation), Kaggle. Download `archive.zip` from the source and extract `bank_transactions.csv` in this folder. Publisher describes Indian bank transaction data; upstream provenance and collection method are not independently verified. Dataset licence could not be confirmed from the accessible source; do not redistribute raw or cleaned customer-level data. Only scripts, aggregated results and evidence are provided. Period 2016-08-01 to 2016-10-21, INR, one row per transaction. Confirm this dataset differs from Assignment 1 before submitting.
+## Dataset
 
-## Problems
-- **P1 (marketing manager):** Which balance segments warrant differentiated marketing? Population: all recorded customer IDs in the period; mean of each customer's observed non-null balances determines segment. Metrics: unique customers, frequency (transactions/customers), average transaction amount (value/transactions), average customer balance, transaction share (segment value/all value). Thresholds 10k, 50k, 100k INR are transparent exploratory bands, not official bank tiers. Missing balance customers form a separate group.
-- **P2 (regional business manager):** Which reported locations warrant retention or acquisition research? Population: transactions with known location in the same period. Rank total value; examine per-customer value for top ten only, requiring >=10,000 distinct customers to reduce small-base distortion. This is an exploratory support floor, not a statistical significance test. Location-specific customer counts may overlap.
+I used the Bank Customer Segmentation dataset published by Shivam Bansal on Kaggle.
 
-## Model and quality
-Database `banking_analytics`, collection `transactions`, one document per transaction; transaction ID unique, customer ID repeated. Demographics and balance are observed attributes embedded in each transaction; no separate customer master exists to validate foreign keys. BSON dates for dates; string for time; Decimal128 for INR. The field definitions and cleaning findings are below; machine-readable evidence is in `validation_results.json`.
+Source: https://www.kaggle.com/datasets/shivamb/bank-customer-segmentation
 
-### Data dictionary
+The dataset contains 1,048,567 transactions and 9 columns, covering 1 August to 21 October 2016. Each row represents one banking transaction. All monetary values are in INR.
 
-| Field | Intended MongoDB type | Meaning |
+The publisher describes the data as coming from an Indian bank. However, the bank's identity and collection method are not independently verified. The dataset licence is unconfirmed, so the original and cleaned datasets are not included in this repository.
+
+## Business Problem 1: Customer Segmentation
+
+Which customer groups should the marketing manager focus on for targeted marketing campaigns?
+
+Customers are divided into four groups based on their average recorded account balance:
+
+- Low Balance: Below Rs. 10,000
+- Medium Balance: Rs. 10,000 to below Rs. 50,000
+- High Balance: Rs. 50,000 to below Rs. 1,00,000
+- Premium Balance: Rs. 1,00,000 and above
+
+These categories are selected for analysis and are not official banking classifications. Customers without recorded balances are kept separately.
+
+The groups are compared using customer count, average account balance, transaction frequency, average transaction value and contribution to total transaction value.
+
+## Business Problem 2: Regional Banking Performance
+
+Which locations should the regional business manager focus on for customer retention and acquisition?
+
+Locations with available data are ranked by total transaction value. The top ten locations are compared using transaction volume, unique customers, average transaction value and transaction value per customer.
+
+A minimum of 10,000 unique customers is considered for the per-customer comparison to avoid misleading results from small customer groups. All ten selected locations meet this condition.
+
+## Database Structure
+
+Database: banking_analytics
+
+Collection: transactions
+
+Each MongoDB document represents one transaction. TransactionID is unique, while CustomerID can repeat because a customer may perform multiple transactions.
+
+There is no separate customer master collection to validate customer references.
+
+## Data Dictionary
+
+| Field | Data Type | Description |
 |---|---|---|
-| TransactionID | string | Unique transaction identifier |
-| CustomerID | string | Customer identifier, may repeat |
-| CustomerDOB | date or null | Birth date, cleaned ISO date in CSV; century assumption applies |
-| CustGender | string | M, F, T (meaning unverified), UNKNOWN |
-| CustLocation | string or null | Reported location label, normalised |
-| CustAccountBalance | decimal or null | Recorded balance in INR; not additive across transactions |
-| TransactionDate | date | Transaction date, ISO date in CSV |
-| TransactionTime | string | Time of day HH:MM:SS, timezone unspecified |
-| TransactionAmount (INR) | decimal | Transaction amount in INR, not revenue |
+| TransactionID | String | Transaction identifier |
+| CustomerID | String | Customer identifier |
+| CustomerDOB | Date / Null | Date of birth |
+| CustGender | String | Gender code |
+| CustLocation | String / Null | Customer location |
+| CustAccountBalance | Decimal128 / Null | Account balance in INR |
+| TransactionDate | Date | Transaction date |
+| TransactionTime | String | Transaction time |
+| TransactionAmount (INR) | Decimal128 | Transaction amount |
 
-### Cleaning and validation findings
-- 1,048,567 transaction rows, 9 fields, 884,265 distinct customer IDs; no duplicate rows or transaction IDs.
-- 3,397 missing birth dates and 57,339 placeholder birth dates (1/1/1800) result in 60,736 null cleaned birth dates. Two-digit birth years are interpreted relative to the 2016 transaction date; this assumption cannot resolve all century ambiguity. Do not use age for primary segmentation.
-- 1,100 missing gender values mapped to UNKNOWN; one T value retained as originally coded because its meaning is not documented.
-- 151 missing locations retained as null; trim, uppercase and collapse whitespace reduces distinct non-null labels from 9,355 to 9,319. Labels are not geographically verified; do not conflate location strings with official cities or states.
-- 2,369 missing balances retained as null. Exclude missing balances from balance-based calculations, not all analysis.
-- Dates converted to YYYY-MM-DD; transaction times zero-padded and converted to HH:MM:SS. No invalid transaction dates or times. Actual dates 2016-08-01 to 2016-10-21, not necessarily continuous.
-- No negative balances or amounts. Zero and large values retained because no evidence establishes that they are errors. Max balance INR 115,035,495.10; max transaction INR 1,560,034.99.
-- All 1,048,567 rows retained (100%). No artificial imputation or invented records.
+## Data Cleaning
 
+The dataset was checked using Python before importing it into MongoDB.
 
+- No duplicate transaction IDs were found.
+- No missing customer IDs or transaction IDs were found.
+- 57,339 placeholder birth dates were replaced with null values.
+- 3,397 already missing birth dates were retained as null.
+- 1,100 missing gender values were replaced with UNKNOWN.
+- Gender category T was retained because its meaning was not confirmed.
+- 151 missing locations were retained as null.
+- Location names were standardised using uppercase letters and consistent spacing.
+- Unique location labels reduced from 9,355 to 9,319.
+- 2,369 missing account balances were retained as null.
+- Date and time formats were standardised.
+- No negative transaction amounts or account balances were found.
+- Extreme financial values were retained because they could not be confirmed as errors.
 
-## Reproduce (Windows CMD, from assignment2)
-1. Download/extract source as above. `py -m pip install -r requirements.txt`
-2. `py data_cleaning.py bank_transactions.csv --output output`
-3. `copy .env.example .env` and edit URI privately in Notepad. Do not commit `.env`.
-4. **Only on an empty collection** with enough storage: `py import_data.py output/bank_transactions_cleaned.csv`. Existing verified Atlas data need not be imported again. Import may fail to create secondary indexes if cluster quota is reached. Do not delete existing databases.
-5. Connect Compass shell to the same server; paste `verify_import.js`, then `analysis.js`. Alternatively use mongosh with your private connection string and `--file` (do not save URI in scripts).
-6. `py source_totals.py output/bank_transactions_cleaned.csv` independently checks source totals against `expected_results.json`.
-7. `py verify_source.py output/bank_transactions_cleaned.csv` independently calculates CSV outputs and checks observed MongoDB values in integer paise.
+All 1,048,567 records were retained after cleaning.
 
-## Results and evidence
-- P1: `customer_segments.csv`, `analysis.js` first section; screenshot 205751.
-- P2: `regional_results.csv`, `analysis.js` regional sections; screenshots 205903 through 210120.
-- Reconciliation: 1,048,567 transactions; 884,265 unique customers; INR 1,650,795,731.57. Valid location 1,048,416 / INR 1,650,553,207.16; missing 151 / INR 242,524.41; top ten 546,606 / INR 902,629,925.34. The user executed the underlying queries in Compass; consolidated scripts are reproducible versions, not separately run on Atlas.
-- Atlas storage quota error was observed, but subsequent count, sum and unique-customer checks matched. Customer grouping exceeded memory, solved via disjoint ID-prefix batches. No sampling. Secondary index completion not confirmed.
-- See `assignment2_report.docx` for interpretations, recommendations and limitations.
+The cleaning script and validation results are included in data_cleaning.py and validation_results.json.
 
-Charts are embedded in the single Word report. Independent verification output is in `verification_log.txt`.
+## Steps to Run
 
-## Submission
-Upload this `assignment2/` folder to your individual repository `bdma-075047` alongside your existing `assignment1/`. Never upload credentials or source CSV. Submit the repository link through LMS as instructed in class.
+1. Download the dataset from Kaggle.
+2. Extract bank_transactions.csv into the assignment folder.
+3. Install the required Python libraries:
+
+    py -m pip install -r requirements.txt
+
+4. Run the cleaning script:
+
+    py data_cleaning.py bank_transactions.csv --output output
+
+5. Create the environment file:
+
+    copy .env.example .env
+
+6. Enter the MongoDB connection details privately in the .env file.
+
+7. Import the cleaned dataset into a new, empty collection with sufficient storage:
+
+    py import_data.py output/bank_transactions_cleaned.csv
+
+8. Open MongoDB Compass and connect to the database.
+9. Execute the queries from verify_import.js.
+10. Execute the business analysis queries from analysis.js.
+
+The customer segmentation query processes customer ID groups separately to overcome the Atlas memory limitation.
+
+The regional query filters missing locations, groups transactions, calculates totals and ranks the locations. Customer-level metrics are then calculated for each shortlisted location.
+
+## Results and Verification
+
+| Metric | Result |
+|---|---:|
+| Total transactions | 1,048,567 |
+| Unique customers | 884,265 |
+| Total transaction value | Rs. 1,650,795,731.57 |
+| Transactions with valid locations | 1,048,416 |
+| Transactions with missing locations | 151 |
+
+The MongoDB results were checked against the cleaned dataset using Python.
+
+Verification commands:
+
+    py source_totals.py output/bank_transactions_cleaned.csv
+
+    py verify_source.py output/bank_transactions_cleaned.csv
+
+## Findings and Recommendations
+
+### Customer Segmentation
+
+Premium customers represent approximately 17.77% of customers but contribute 34.02% of total transaction value.
+
+The medium balance segment has the largest number of customers.
+
+The bank can consider personalised retention campaigns for premium customers and cross-selling campaigns for medium balance customers.
+
+### Regional Banking Performance
+
+Mumbai recorded the highest total transaction value of approximately Rs. 17.97 crore.
+
+Kolkata recorded the highest transaction value per customer among the top ten locations, at Rs. 3,049.23.
+
+Mumbai can be considered for customer retention strategies, while Kolkata can be studied further for high-value banking opportunities.
+
+## Limitations
+
+- The dataset is from 2016 and may not represent current banking behaviour.
+- Transaction value does not represent bank revenue or profit.
+- Delhi and New Delhi are treated as separate locations.
+- Customers may appear in multiple locations.
+- The recommendations are based on observed data and require further research.
+- MongoDB Atlas storage and memory limitations affected query execution, but the final record count and financial totals matched the cleaned dataset.
+- The individual queries were executed in MongoDB Compass. The consolidated analysis script was not separately executed on Atlas.
+
+## Supporting Files
+
+The repository includes Python scripts, MongoDB queries, result files, validation evidence and the assignment report.
+
+Actual MongoDB query screenshots are available in the evidence folder.
+
+Database credentials are not included in the repository.
