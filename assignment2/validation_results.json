@@ -1,0 +1,55 @@
+{
+  "before": {
+    "rows": 1048567,
+    "columns": 9,
+    "missing": {
+      "TransactionID": 0,
+      "CustomerID": 0,
+      "CustomerDOB": 3397,
+      "CustGender": 1100,
+      "CustLocation": 151,
+      "CustAccountBalance": 2369,
+      "TransactionDate": 0,
+      "TransactionTime": 0,
+      "TransactionAmount (INR)": 0
+    },
+    "duplicate_rows": 0,
+    "duplicate_transaction_ids": 0,
+    "unique_customers": 884265,
+    "unique_locations": 9355,
+    "unknown_gender": 0,
+    "gender_T": 1,
+    "placeholder_birth_dates": 57339
+  },
+  "after": {
+    "rows": 1048567,
+    "columns": 9,
+    "missing": {
+      "TransactionID": 0,
+      "CustomerID": 0,
+      "CustomerDOB": 60736,
+      "CustGender": 0,
+      "CustLocation": 151,
+      "CustAccountBalance": 2369,
+      "TransactionDate": 0,
+      "TransactionTime": 0,
+      "TransactionAmount (INR)": 0
+    },
+    "duplicate_rows": 0,
+    "duplicate_transaction_ids": 0,
+    "unique_customers": 884265,
+    "unique_locations": 9319,
+    "unknown_gender": 1100,
+    "gender_T": 1,
+    "placeholder_birth_dates": 0
+  },
+  "date_min": "2016-08-01",
+  "date_max": "2016-10-21",
+  "invalid_or_missing_birth_dates": 60736,
+  "invalid_transaction_times": 0,
+  "retained_pct": 100.0,
+  "max_balance": 115035495.1,
+  "max_transaction": 1560034.99,
+  "negative_balances": 0,
+  "negative_amounts": 0
+}

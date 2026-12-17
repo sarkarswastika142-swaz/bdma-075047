@@ -1,0 +1,12 @@
+{
+  "documents": 1048567,
+  "totalAmount": "1650795731.57",
+  "uniqueCustomers": 884265,
+  "missing": {
+    "CustAccountBalance": 2369,
+    "CustLocation": 151,
+    "CustomerDOB": 60736
+  },
+  "firstDate": "2016-08-01",
+  "lastDate": "2016-10-21"
+}
