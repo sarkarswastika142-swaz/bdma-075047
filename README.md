@@ -1,3 +1,9 @@
-# BDMA | Roll 075047
+# BDMA - 075047
 
-Individual coursework. See [Assignment 2](assignment2/README.md). Keep the existing assignment1 folder in the same repository.
+Roll Number: 075047
+
+## Assignment 2
+
+Customer Segmentation and Regional Banking Performance using MongoDB.
+
+[View Assignment 2](./assignment2)
