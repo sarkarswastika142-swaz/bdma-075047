@@ -1,0 +1,6 @@
+.env
+node_modules/
+__pycache__/
+bank_transactions.csv
+bank_transactions_cleaned.csv
+output/
