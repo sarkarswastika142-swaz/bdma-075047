@@ -260,3 +260,25 @@ This assignment demonstrates MongoDB document
 creation, embedded documents, referenced relationships,
 data cleaning, filtering, projection, sorting,
 counting and relationship-aware queries using $lookup.
+## 14. Actual Execution Results
+
+The following results were verified using MongoDB Shell.
+
+| Metric | Actual Result |
+|---|---:|
+| Customers | 5 |
+| Products | 5 |
+| Orders | 10 |
+| Total documents | 20 |
+| Duplicate order IDs | 0 |
+| Delivered orders | 6 |
+| Pending orders | 3 |
+| Cancelled orders | 1 |
+| Delivered order value | INR 8100 |
+| Pending order value | INR 3900 |
+| Cancelled order value | INR 800 |
+| Total order value | INR 12800 |
+| Orders updated with totalAmount | 10 |
+
+The document counts and order totals match the
+expected results.
